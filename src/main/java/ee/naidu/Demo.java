@@ -16,7 +16,16 @@ class Demo {
             if (!demo) return;
             if (manager.length()<12 || resident.length()<12 || manager.length()>70 || resident.length()>70 || manager.equals(resident)) throw new IllegalStateException("Set two different demo passwords of 12 to 70 characters");
             tx.executeWithoutResult(s -> {
-                if (db.queryForObject("select count(*) from company",Long.class)!=0) return;
+                if (db.queryForObject("select count(*) from company",Long.class)!=0) {
+                    // Synchronize only the fictional demo accounts, never real customer accounts.
+                    String sql = "update account set password_hash=? where email=? and role=? and company_id in (select id from company where name=?)";
+                    int managers = db.update(sql,encoder.encode(manager),"manager@example.test","MANAGER","Demo property management");
+                    int residents = db.update(sql,encoder.encode(resident),"resident@example.test","RESIDENT","Demo property management");
+                    if (managers != 1 || residents != 1) {
+                        throw new IllegalStateException("Expected demo accounts not found. Check demo database configuration.");
+                    }
+                    return;
+                }
                 long co = id(db,"insert into company(name) values (?) returning id","Demo property management");
                 long b = id(db,"insert into building(company_id,address) values (?,?) returning id",co,"Näidismaja 1, Tartu");
                 long b2 = id(db,"insert into building(company_id,address) values (?,?) returning id",co,"Näidismaja 2, Tartu");
