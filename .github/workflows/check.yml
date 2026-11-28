@@ -1,0 +1,39 @@
+name: Check
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: naidu
+          POSTGRES_USER: naidu
+          POSTGRES_PASSWORD: ci-local-test-db
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U naidu -d naidu"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 15
+    env:
+      DB_URL: jdbc:postgresql://localhost:5432/naidu
+      DB_USER: naidu
+      DB_PASSWORD: ci-local-test-db
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --prefix frontend --ignore-scripts
+      - run: npm run build --prefix frontend
+      - run: git diff --exit-code -- src/main/resources/static/app.js
+      - run: mvn -B verify

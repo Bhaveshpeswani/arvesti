@@ -1,0 +1,32 @@
+name: arvesti
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: naidu
+      POSTGRES_USER: naidu
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Run start.ps1 first}
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U naidu -d naidu"]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  app:
+    build: .
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/naidu
+      DB_USER: naidu
+      DB_PASSWORD: ${DB_PASSWORD:?Run start.ps1 first}
+      DEMO_MODE: 'true'
+      DEMO_MANAGER_PASSWORD: ${DEMO_MANAGER_PASSWORD:?Run start.ps1 first}
+      DEMO_RESIDENT_PASSWORD: ${DEMO_RESIDENT_PASSWORD:?Run start.ps1 first}
+      COOKIE_SECURE: 'false'
+    ports:
+      - '127.0.0.1:${APP_PORT:-8090}:8080'
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  data:
