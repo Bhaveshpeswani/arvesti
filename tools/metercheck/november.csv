@@ -1,0 +1,3 @@
+Building,Apartment,Meter,Type,Unit,Period,Reading
+"Demo, Tartu",12,CW12,COLD_WATER,m³,2026-11-01,124.100
+"Demo, Tartu",14,E14,ELECTRICITY,kWh,2026-11-01,1800

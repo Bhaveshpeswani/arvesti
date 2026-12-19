@@ -33,7 +33,7 @@ class Readings {
               r.value,coalesce(r.status,'MISSING') status,r.source
             from meter m join apartment ap on ap.id=m.apartment_id join building b on b.id=ap.building_id
             left join reading r on r.meter_id=m.id and r.period=? and r.status<>'VOID'
-            where m.manual and b.company_id=? and (? or ap.id=?) order by b.address,ap.number,m.kind
+            where m.manual and b.company_id=? and (? or ap.id=?) order by b.address,ap.number,m.kind,m.reference,m.id
             """,(rs,n)->new Meter(rs.getLong("id"),rs.getString("address"),rs.getString("number"),rs.getString("kind"),rs.getString("unit"),rs.getString("reference"),rs.getBigDecimal("previous"),rs.getBigDecimal("value"),rs.getString("status"),rs.getString("source")),period,period,a.company(),a.manager(),a.apartment());
     }
     private void lock(Account a,long meter){
@@ -91,9 +91,34 @@ class Readings {
         join meter m on m.id=r.meter_id join apartment ap on ap.id=m.apartment_id join building b on b.id=ap.building_id
         where m.id=? and b.company_id=? order by e.id desc
         """,meter,a.company());}
-    String export(Account a,LocalDate period){manager(a);var rows=meters(a,period);if(rows.isEmpty()||rows.stream().anyMatch(m->!m.status().equals("APPROVED")))throw error(HttpStatus.CONFLICT,"NOT_COMPLETE");
-        var out=new StringBuilder("\uFEFFBuilding,Apartment,Meter,Type,Unit,Period,Reading\r\n");
-        for(var m:rows)out.append(String.join(",",csv(m.address()),csv(m.apartment()),csv(m.reference()),csv(m.kind()),csv(m.unit()),period.toString(),m.value().toPlainString())).append("\r\n");return out.toString();}
-    static String csv(String s){if(s.stripLeading().matches("(?s)^[=+@\\-\\t\\r\\n].*"))s="'"+s;return "\""+s.replace("\"","\"\"")+"\"";}
+    String export(Account account, LocalDate month) {
+        manager(account);
+        return exportApproved(meters(account, month), month);
+    }
+
+    static String exportApproved(List<Meter> meters, LocalDate month) {
+        if (meters.isEmpty()) throw error(HttpStatus.CONFLICT, "NOT_COMPLETE");
+
+        var out = new StringBuilder("\uFEFFBuilding,Apartment,Meter,Type,Unit,Period,Reading\r\n");
+        for (var meter : meters) {
+            if (!"APPROVED".equals(meter.status()) || meter.value() == null) {
+                throw error(HttpStatus.CONFLICT, "NOT_COMPLETE");
+            }
+            out.append(String.join(",",
+                    csv(meter.address()), csv(meter.apartment()), csv(meter.reference()),
+                    csv(meter.kind()), csv(meter.unit()), month.toString(),
+                    meter.value().toPlainString())).append("\r\n");
+        }
+        return out.toString();
+    }
+
+    static String csv(String text) {
+        String trimmed = text.stripLeading();
+        if (!trimmed.isEmpty() && "=+-@".indexOf(trimmed.charAt(0)) >= 0) {
+            text = "'" + text;
+        }
+        return "\"" + text.replace("\"", "\"\"") + "\"";
+    }
+
     static ResponseStatusException error(HttpStatus status,String code){return new ResponseStatusException(status,code);}
 }
