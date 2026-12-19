@@ -2,10 +2,9 @@
 
 An apartment meter reading portal in English and Estonian
 
-A resident reports 121 cubic metres after an approved reading of 124
-Arvesti flags the drop and blocks approval until someone checks the value
+![A resident corrects a low reading and the manager approves eight cubic metres of usage](docs/reading.svg)
 
-[Try the meter example](https://github.com/Bhaveshpeswani/Bhaveshpeswani/raw/main/portfolio.html) or [compare two monthly exports](tools/metercheck)
+[Download the interactive portfolio](https://github.com/Bhaveshpeswani/Bhaveshpeswani/raw/main/portfolio.html) and choose Arvesti or [compare two monthly exports](tools/metercheck)
 
 ## Try both sides
 
