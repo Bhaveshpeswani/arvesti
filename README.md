@@ -4,7 +4,11 @@ An apartment meter reading portal in English and Estonian
 
 ![A resident corrects a low reading and the manager approves eight cubic metres of usage](docs/reading.svg)
 
-[Download the interactive portfolio](https://github.com/Bhaveshpeswani/Bhaveshpeswani/raw/main/portfolio.html) and choose Arvesti or [compare two monthly exports](tools/metercheck)
+[Download the portfolio ZIP](https://github.com/Bhaveshpeswani/Bhaveshpeswani/archive/refs/heads/main.zip)
+
+Extract the ZIP and open `portfolio.html` in a browser to try Arvesti
+
+[Compare two monthly exports](tools/metercheck)
 
 ## Try both sides
 
@@ -15,8 +19,8 @@ An apartment meter reading portal in English and Estonian
 | Check that the reading is locked | Record a phone or SMS reading for another apartment |
 | View earlier months | Export the month once all manual readings are approved |
 
-Only the current month in Tallinn accepts changes
-A manager must give a reason for a correction or withdrawal
+Only the current month in Tallinn accepts changes  
+A manager must give a reason for a correction or withdrawal  
 The history survives a withdrawal and a later submission
 
 ## Run with Docker Compose
@@ -50,8 +54,8 @@ docker compose -p arvesti-tests -f compose.test.yaml down
 
 ## Demo limits
 
-The seed contains two fictional buildings with five manual meters and one remote meter
-The SMS inbox uses manual verification and has no connected phone number
+The seed contains two fictional buildings with five manual meters and one remote meter  
+The SMS inbox uses manual verification and has no connected phone number  
 Historical exports use the current meter register and can change after corrections
 
 [Setup and maintenance](OPERATIONS.md) covers configuration and the checks needed before real billing
